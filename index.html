@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Light Patterns — Mohammed Ahmad | Physics Project</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a12;
+    --paper: #f5f0e8;
+    --gold: #e8a020;
+    --amber: #f0c060;
+    --violet: #6030c0;
+    --cyan: #00c8e0;
+    --red: #e03030;
+    --green: #20b060;
+    --mid: #8080a0;
+    --light-line: rgba(10,10,18,0.1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ─── NOISE TEXTURE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.5;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    position: relative;
+    overflow: hidden;
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .hero-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 2rem;
+    animation: fadeUp 1.2s cubic-bezier(.16,1,.3,1) both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    animation: fadeUp 1.2s .1s cubic-bezier(.16,1,.3,1) both;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+    animation: fadeUp 1.2s .2s cubic-bezier(.16,1,.3,1) both;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--amber) 30%, var(--cyan) 70%, var(--violet) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: rgba(245,240,232,.6);
+    max-width: 520px;
+    margin: 0 auto 2.5rem;
+    animation: fadeUp 1.2s .3s cubic-bezier(.16,1,.3,1) both;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeUp 1.2s .4s cubic-bezier(.16,1,.3,1) both;
+  }
+
+  .hero-meta-item {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,.5);
+  }
+  .hero-meta-item span {
+    display: block;
+    color: var(--paper);
+    font-size: 0.85rem;
+    margin-top: 0.2rem;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,.35);
+    animation: bounce 2s 2s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50%       { transform: translateX(-50%) translateY(8px); }
+  }
+
+  .scroll-hint svg { width: 20px; opacity: .4; }
+
+  /* ─── NAV ─── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(245,240,232,.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--light-line);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+  }
+
+  .nav-brand {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    color: var(--mid);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 1.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+    text-decoration: none;
+    opacity: .6;
+    transition: opacity .2s;
+  }
+
+  .nav-links a:hover { opacity: 1; }
+
+  /* ─── LAYOUT ─── */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* ─── SECTIONS ─── */
+  section {
+    padding: 7rem 0;
+    border-bottom: 1px solid var(--light-line);
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gold);
+    opacity: .3;
+    max-width: 80px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 2rem;
+  }
+
+  .section-title em {
+    font-style: italic;
+    color: var(--violet);
+  }
+
+  .lead {
+    font-size: 1.15rem;
+    line-height: 1.8;
+    color: #3a3a50;
+    max-width: 680px;
+    margin-bottom: 2rem;
+  }
+
+  p { margin-bottom: 1.2rem; color: #3a3a50; }
+
+  /* ─── INTRO / DRIVING QUESTION ─── */
+  .driving-question {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 5rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dq-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 50%, #1a0a3a 0%, var(--ink) 100%);
+  }
+
+  .dq-inner {
+    position: relative;
+    z-index: 2;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .dq-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--violet);
+    margin-bottom: 1.5rem;
+  }
+
+  .dq-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 3vw, 2.2rem);
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--paper);
+  }
+
+  .dq-text strong {
+    font-style: normal;
+    color: var(--gold);
+  }
+
+  /* ─── CONCEPT CARDS ─── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .card {
+    border: 1px solid var(--light-line);
+    border-radius: 2px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform .25s, box-shadow .25s;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(10,10,18,.08);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .card--gold::before  { background: var(--gold); }
+  .card--violet::before { background: var(--violet); }
+  .card--cyan::before  { background: var(--cyan); }
+  .card--red::before   { background: var(--red); }
+  .card--green::before { background: var(--green); }
+
+  .card-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--mid);
+    margin-bottom: 0.75rem;
+  }
+
+  .card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+
+  .card p { font-size: 0.92rem; color: #4a4a60; margin: 0; }
+
+  /* ─── WAVE DIAGRAM ─── */
+  .diagram-wrap {
+    margin: 3rem 0;
+    border: 1px solid var(--light-line);
+    border-radius: 2px;
+    overflow: hidden;
+    background: #0a0a12;
+  }
+
+  .diagram-label {
+    background: #12121e;
+    padding: 0.75rem 1.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,.4);
+    border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+
+  /* ─── INTERFERENCE SECTION ─── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  @media (max-width: 700px) {
+    .two-col { grid-template-columns: 1fr; gap: 2rem; }
+    nav .nav-links { display: none; }
+  }
+
+  .constructive, .destructive {
+    padding: 2rem;
+    border-radius: 2px;
+  }
+
+  .constructive {
+    background: linear-gradient(135deg, rgba(0,200,224,.05) 0%, rgba(32,176,96,.05) 100%);
+    border: 1px solid rgba(0,200,224,.2);
+  }
+
+  .destructive {
+    background: linear-gradient(135deg, rgba(224,48,48,.05) 0%, rgba(224,100,0,.05) 100%);
+    border: 1px solid rgba(224,48,48,.2);
+  }
+
+  .int-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .int-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .int-dot--bright { background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+  .int-dot--dark   { background: var(--red);  box-shadow: 0 0 12px var(--red);  }
+
+  /* ─── FORMULA BLOCKS ─── */
+  .formula {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 2px;
+    padding: 1.5rem 2rem;
+    margin: 1.5rem 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 1rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .formula::before {
+    content: 'FORMULA';
+    position: absolute;
+    top: 0.5rem; right: 0.75rem;
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    color: rgba(245,240,232,.25);
+  }
+
+  .formula .eq {
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+
+  .formula .desc { font-size: 0.75rem; color: rgba(245,240,232,.5); line-height: 1.8; }
+
+  /* ─── REAL LIFE EXAMPLES ─── */
+  .examples-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 2.5rem;
+  }
+
+  @media (max-width: 700px) { .examples-grid { grid-template-columns: 1fr; } }
+
+  .example-item {
+    position: relative;
+    overflow: hidden;
+    border-radius: 2px;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    cursor: default;
+  }
+
+  .example-item canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .example-caption {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(10,10,18,.9));
+    padding: 2rem 1rem 1rem;
+    z-index: 2;
+  }
+
+  .example-caption h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--paper);
+    margin-bottom: 0.2rem;
+  }
+
+  .example-caption p {
+    font-size: 0.75rem;
+    color: rgba(245,240,232,.6);
+    margin: 0;
+  }
+
+  /* ─── DOUBLE SLIT ─── */
+  .slit-wrap {
+    background: #06060f;
+    border-radius: 2px;
+    border: 1px solid rgba(255,255,255,.06);
+    padding: 1rem;
+    margin: 2rem 0;
+  }
+
+  /* ─── KEY TERMS ─── */
+  .terms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .term {
+    padding: 1.5rem;
+    border: 1px solid var(--light-line);
+    border-radius: 2px;
+    border-left: 3px solid var(--gold);
+  }
+
+  .term dt {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+
+  .term dd { font-size: 0.88rem; color: #4a4a60; }
+
+  /* ─── TIMELINE / MILESTONES ─── */
+  .timeline {
+    position: relative;
+    padding-left: 2rem;
+    margin-top: 2.5rem;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--gold), var(--violet), var(--cyan));
+  }
+
+  .milestone {
+    position: relative;
+    padding: 0 0 2.5rem 2rem;
+  }
+
+  .milestone::before {
+    content: '';
+    position: absolute;
+    left: -5px; top: 5px;
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--paper);
+    box-shadow: 0 0 0 2px var(--gold);
+  }
+
+  .milestone-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 0.3rem;
+  }
+
+  .milestone h4 {
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .milestone p { font-size: 0.85rem; margin: 0; }
+
+  /* ─── EVIDENCE TABLE ─── */
+  .evidence-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 2rem;
+    font-size: 0.9rem;
+  }
+
+  .evidence-table th {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.9rem 1rem;
+    text-align: left;
+  }
+
+  .evidence-table td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--light-line);
+    vertical-align: top;
+  }
+
+  .evidence-table tr:hover td { background: rgba(10,10,18,.03); }
+
+  .badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    font-weight: 500;
+  }
+
+  .badge--yes   { background: rgba(32,176,96,.15); color: var(--green); }
+  .badge--wave  { background: rgba(96,48,192,.15); color: var(--violet); }
+  .badge--both  { background: rgba(0,200,224,.15); color: var(--cyan); }
+
+  /* ─── REFLECTION ─── */
+  .reflection-block {
+    background: linear-gradient(135deg, #12121e 0%, #1a0a2e 100%);
+    color: var(--paper);
+    padding: 4rem 3rem;
+    border-radius: 2px;
+    margin-top: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .reflection-block::before {
+    content: '"';
+    position: absolute;
+    top: -1rem; left: 1rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 12rem;
+    color: rgba(255,255,255,.04);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .reflection-block p {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-style: italic;
+    line-height: 1.9;
+    color: rgba(245,240,232,.85);
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+  }
+
+  /* ─── CONCLUSION ─── */
+  .conclusion-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--light-line);
+    margin-top: 2.5rem;
+    border: 1px solid var(--light-line);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  @media (max-width: 700px) { .conclusion-grid { grid-template-columns: 1fr; } }
+
+  .concl-item {
+    background: var(--paper);
+    padding: 2rem 1.5rem;
+    text-align: center;
+  }
+
+  .concl-icon {
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .concl-item h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .concl-item p { font-size: 0.82rem; color: #5a5a70; margin: 0; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--ink);
+    color: rgba(245,240,232,.4);
+    padding: 3rem 2rem;
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+  }
+
+  footer strong { color: var(--gold); }
+
+  /* ─── FADE IN ON SCROLL ─── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1);
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
+<section class="hero" id="top">
+  <canvas class="hero-canvas" id="heroCanvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Physics Project — Term 3 · 2025–2026</div>
+    <h1 class="hero-title">Light <em>Patterns</em></h1>
+    <p class="hero-sub">How diffraction and interference reveal the wave nature of light — an investigation by Mohammed Ahmad</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">Student<span>Mohammed Ahmad</span></div>
+      <div class="hero-meta-item">Subject<span>Physics</span></div>
+      <div class="hero-meta-item">Duration<span>WK25 – WK28</span></div>
+      <div class="hero-meta-item">Assessment<span>30 / 30</span></div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    Scroll to explore
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 5v14M5 12l7 7 7-7"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ NAV ═══════════════════════════════ -->
+<nav>
+  <span class="nav-brand">LIGHT · PATTERNS</span>
+  <ul class="nav-links">
+    <li><a href="#what-is-light">Light as a Wave</a></li>
+    <li><a href="#interference">Interference</a></li>
+    <li><a href="#diffraction">Diffraction</a></li>
+    <li><a href="#evidence">Evidence</a></li>
+    <li><a href="#conclusion">Conclusion</a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════════════════════════ DRIVING QUESTION ═══════════════════════════════ -->
+<div class="driving-question">
+  <canvas id="dqCanvas" style="position:absolute;inset:0;width:100%;height:100%;"></canvas>
+  <div class="dq-inner">
+    <div class="dq-label">Driving Question</div>
+    <p class="dq-text">How do <strong>diffraction</strong> and <strong>interference</strong> show that light behaves like a <strong>wave</strong>?</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ INTRODUCTION ═══════════════════════════════ -->
+<section id="what-is-light">
+  <div class="container">
+    <div class="section-label">01 — Introduction</div>
+    <h2 class="section-title">Light as a <em>Wave</em></h2>
+
+    <p class="lead">For centuries, scientists debated whether light was made of particles or waves. Today we know the answer is both — but key wave behaviours, diffraction and interference, provide the most compelling evidence for light's wave nature.</p>
+
+    <p>Isaac Newton believed light consisted of tiny particles called "corpuscles." However, in 1801, Thomas Young's famous double-slit experiment shattered that model by showing that light produces interference patterns — something only waves can do. This project investigates both phenomena and explains why they are considered definitive evidence that light behaves as a wave.</p>
+
+    <p>A wave is a disturbance that transfers energy through a medium (or through space, as with light). All waves share key properties: wavelength (λ), frequency (f), amplitude (A), and speed (v). Light is an electromagnetic wave with wavelengths ranging from about 380 nm (violet) to 700 nm (red).</p>
+
+    <div class="cards-grid reveal">
+      <div class="card card--gold">
+        <div class="card-num">PROPERTY 01</div>
+        <h3>Wavelength (λ)</h3>
+        <p>The distance between two consecutive wave crests. For visible light, λ ranges from 380 nm (violet) to 700 nm (red). Measured in nanometres (nm).</p>
+      </div>
+      <div class="card card--violet">
+        <div class="card-num">PROPERTY 02</div>
+        <h3>Frequency (f)</h3>
+        <p>The number of wave cycles passing a point per second, measured in Hertz (Hz). Higher frequency means shorter wavelength and higher energy (blue/violet light).</p>
+      </div>
+      <div class="card card--cyan">
+        <div class="card-num">PROPERTY 03</div>
+        <h3>Amplitude (A)</h3>
+        <p>The maximum displacement of the wave from its rest position. In light, amplitude relates to intensity — a brighter beam has a larger amplitude.</p>
+      </div>
+      <div class="card card--green">
+        <div class="card-num">PROPERTY 04</div>
+        <h3>Speed (c)</h3>
+        <p>Light travels at approximately 3 × 10⁸ m/s in a vacuum. The fundamental equation v = fλ links speed, frequency, and wavelength together.</p>
+      </div>
+    </div>
+
+    <div class="diagram-wrap reveal" style="margin-top:3rem;">
+      <div class="diagram-label">Fig. 1 — Visible light spectrum & wave properties</div>
+      <canvas id="spectrumCanvas" height="140"></canvas>
+    </div>
+
+    <div class="formula reveal">
+      <div class="eq">v = f × λ</div>
+      <div class="desc">
+        v = speed of light (m/s) &nbsp;|&nbsp; f = frequency (Hz) &nbsp;|&nbsp; λ = wavelength (m)<br>
+        For visible light in a vacuum: v = c ≈ 3 × 10⁸ m/s
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ INTERFERENCE ═══════════════════════════════ -->
+<section id="interference">
+  <div class="container">
+    <div class="section-label">02 — Interference</div>
+    <h2 class="section-title">Constructive & Destructive <em>Interference</em></h2>
+
+    <p class="lead">Interference occurs when two or more waves meet and their amplitudes combine — superposition. The result depends on the phase relationship between the waves.</p>
+
+    <div class="two-col reveal">
+      <div class="constructive">
+        <h3 class="int-title"><span class="int-dot int-dot--bright"></span>Constructive Interference</h3>
+        <p>When two waves meet in phase — crest aligned with crest — their amplitudes <strong>add together</strong>, producing a wave of greater amplitude. This creates a <strong>bright fringe</strong> (maximum) in the interference pattern.</p>
+        <p>This occurs when the path difference between the two sources equals a whole number multiple of the wavelength: Δd = mλ (where m = 0, 1, 2 …).</p>
+      </div>
+      <div class="destructive">
+        <h3 class="int-title"><span class="int-dot int-dot--dark"></span>Destructive Interference</h3>
+        <p>When two waves meet out of phase — crest aligned with trough — their amplitudes <strong>cancel each other out</strong>, resulting in zero amplitude. This creates a <strong>dark fringe</strong> (minimum) in the pattern.</p>
+        <p>This occurs when the path difference equals an odd multiple of half a wavelength: Δd = (m + ½)λ.</p>
+      </div>
+    </div>
+
+    <div class="diagram-wrap reveal" style="margin-top:2.5rem;">
+      <div class="diagram-label">Fig. 2 — Wave superposition: constructive (left) vs destructive (right)</div>
+      <canvas id="interferenceCanvas" height="220"></canvas>
+    </div>
+
+    <h3 class="section-title" style="font-size:1.8rem; margin-top:3.5rem;">Young's Double-Slit <em>Experiment</em></h3>
+
+    <p>In 1801, Thomas Young passed light through two narrow slits and observed alternating bright and dark bands on a screen beyond — an <strong>interference pattern</strong>. This was definitive proof that light behaves as a wave, since only waves can interfere.</p>
+
+    <p>The bright fringes appear where light from both slits arrives in phase (constructive interference). Dark fringes appear where the waves cancel (destructive interference). Particles cannot produce this pattern — they would simply create two bright lines.</p>
+
+    <div class="diagram-wrap reveal">
+      <div class="diagram-label">Fig. 3 — Young's Double-Slit: simulated interference pattern</div>
+      <canvas id="slitCanvas" height="260"></canvas>
+    </div>
+
+    <div class="formula reveal">
+      <div class="eq">y = mλL / d</div>
+      <div class="desc">
+        y = position of m-th bright fringe (m) &nbsp;|&nbsp; m = fringe order (0, ±1, ±2, …)<br>
+        λ = wavelength (m) &nbsp;|&nbsp; L = distance to screen (m) &nbsp;|&nbsp; d = slit separation (m)
+      </div>
+    </div>
+
+    <div class="terms-grid reveal">
+      <dl class="term">
+        <dt>Path Difference (Δd)</dt>
+        <dd>The extra distance one wave travels compared to another. Determines whether interference is constructive or destructive.</dd>
+      </dl>
+      <dl class="term">
+        <dt>Fringe Spacing</dt>
+        <dd>The distance between adjacent bright (or dark) fringes on the screen, given by Δy = λL/d.</dd>
+      </dl>
+      <dl class="term">
+        <dt>Coherent Sources</dt>
+        <dd>Two sources that emit waves of the same frequency and constant phase difference — required to produce a stable interference pattern.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ DIFFRACTION ═══════════════════════════════ -->
+<section id="diffraction">
+  <div class="container">
+    <div class="section-label">03 — Diffraction</div>
+    <h2 class="section-title">Diffraction: Light Bends Around <em>Obstacles</em></h2>
+
+    <p class="lead">Diffraction is the bending and spreading of waves when they encounter an obstacle or pass through a narrow opening. The effect is most pronounced when the gap width is comparable to the wavelength.</p>
+
+    <p>If light were made purely of particles, it would pass straight through a gap and cast a sharp shadow. Instead, it spreads out — sometimes dramatically — curving around edges and into regions that should be geometrically shadowed. This is a behaviour exclusive to waves.</p>
+
+    <p>The amount of diffraction depends on the ratio λ/d: the larger this ratio, the greater the spreading. For visible light (λ ≈ 400–700 nm), diffraction becomes significant when the slit width approaches the order of the wavelength.</p>
+
+    <div class="diagram-wrap reveal">
+      <div class="diagram-label">Fig. 4 — Single-slit diffraction: Huygens' construction & intensity pattern</div>
+      <canvas id="diffractionCanvas" height="280"></canvas>
+    </div>
+
+    <div class="formula reveal">
+      <div class="eq">sin θ = mλ / a &nbsp; (minima)</div>
+      <div class="desc">
+        θ = angle of diffraction minimum &nbsp;|&nbsp; m = order (±1, ±2, …)<br>
+        λ = wavelength (m) &nbsp;|&nbsp; a = slit width (m)
+      </div>
+    </div>
+
+    <h3 style="font-family:'Playfair Display',serif; font-size:1.6rem; margin:3rem 0 1.5rem;">Real-Life Examples of Diffraction & Interference</h3>
+
+    <div class="examples-grid reveal">
+      <div class="example-item">
+        <canvas id="ex1"></canvas>
+        <div class="example-caption">
+          <h4>Soap Bubbles</h4>
+          <p>Thin-film interference produces rainbow colours</p>
+        </div>
+      </div>
+      <div class="example-item">
+        <canvas id="ex2"></canvas>
+        <div class="example-caption">
+          <h4>CD / DVD Surface</h4>
+          <p>Diffraction grating creates spectral colours</p>
+        </div>
+      </div>
+      <div class="example-item">
+        <canvas id="ex3"></canvas>
+        <div class="example-caption">
+          <h4>Oil on Water</h4>
+          <p>Path-length difference causes iridescent patterns</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards-grid reveal" style="margin-top:2rem;">
+      <div class="card card--violet">
+        <div class="card-num">EXAMPLE 01</div>
+        <h3>Soap Bubbles</h3>
+        <p>Light reflects from both inner and outer surfaces of the soap film. The path difference between these reflections causes interference, producing vivid, ever-changing colours.</p>
+      </div>
+      <div class="card card--cyan">
+        <div class="card-num">EXAMPLE 02</div>
+        <h3>CD / DVD</h3>
+        <p>The tightly spaced tracks (≈ 1.6 μm apart) act as a diffraction grating. White light separates into its spectral components at different angles, revealing the spectrum.</p>
+      </div>
+      <div class="card card--gold">
+        <div class="card-num">EXAMPLE 03</div>
+        <h3>Oil on Water</h3>
+        <p>A thin oil film produces the same thin-film interference as soap bubbles, creating swirling iridescent patches of colour visible from above.</p>
+      </div>
+      <div class="card card--red">
+        <div class="card-num">EXAMPLE 04</div>
+        <h3>Radio Waves Around Hills</h3>
+        <p>Long-wavelength radio waves diffract strongly around obstacles like hills and buildings, allowing reception even without line-of-sight to the transmitter.</p>
+      </div>
+      <div class="card card--green">
+        <div class="card-num">EXAMPLE 05</div>
+        <h3>Laser through Hair</h3>
+        <p>A strand of hair acts like a narrow slit. Shining a laser at it produces a diffraction pattern, and the strand's width can even be calculated from the pattern.</p>
+      </div>
+      <div class="card card--violet">
+        <div class="card-num">EXAMPLE 06</div>
+        <h3>X-ray Crystallography</h3>
+        <p>X-rays diffract through crystal lattices, producing patterns used to determine molecular structures — including the famous discovery of DNA's double helix.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ EVIDENCE ═══════════════════════════════ -->
+<section id="evidence">
+  <div class="container">
+    <div class="section-label">04 — Evidence</div>
+    <h2 class="section-title">How Both Phenomena <em>Prove</em> the Wave Model</h2>
+
+    <p class="lead">Together, diffraction and interference constitute overwhelming empirical evidence that light behaves as a wave. Particle models cannot explain either phenomenon.</p>
+
+    <table class="evidence-table reveal">
+      <thead>
+        <tr>
+          <th>Observation</th>
+          <th>Particle Model Predicts</th>
+          <th>Wave Model Predicts</th>
+          <th>Actual Result</th>
+          <th>Supports Wave?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Double-slit experiment</td>
+          <td>Two bright bands only</td>
+          <td>Alternating bright/dark fringes</td>
+          <td>Many alternating fringes observed</td>
+          <td><span class="badge badge--yes">YES</span></td>
+        </tr>
+        <tr>
+          <td>Bending around corners</td>
+          <td>Sharp geometric shadows</td>
+          <td>Spreading & bending at edges</td>
+          <td>Light bends into shadow region</td>
+          <td><span class="badge badge--yes">YES</span></td>
+        </tr>
+        <tr>
+          <td>Thin-film colours</td>
+          <td>No colours predicted</td>
+          <td>Wavelength-dependent cancellation</td>
+          <td>Vivid iridescent colours seen</td>
+          <td><span class="badge badge--yes">YES</span></td>
+        </tr>
+        <tr>
+          <td>Single-slit pattern</td>
+          <td>One bright band only</td>
+          <td>Central max + side fringes</td>
+          <td>Central maximum + fainter side bands</td>
+          <td><span class="badge badge--yes">YES</span></td>
+        </tr>
+        <tr>
+          <td>Intensity at dark fringes</td>
+          <td>Zero — never zero between bands</td>
+          <td>Complete cancellation possible</td>
+          <td>True dark bands (zero intensity)</td>
+          <td><span class="badge badge--yes">YES</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 style="font-family:'Playfair Display',serif; font-size:1.6rem; margin:3.5rem 0 1rem;">The Wave-Particle Duality</h3>
+    <p>Modern physics (quantum mechanics) recognises that light exhibits both wave and particle behaviour — a concept called <strong>wave-particle duality</strong>. The particle nature (photons) explains the photoelectric effect. The wave nature explains diffraction and interference. Which behaviour dominates depends on the experiment performed.</p>
+    <p>However, for this project's purposes, diffraction and interference are unambiguous evidence of the <em>wave</em> behaviour of light. No classical particle model has ever been able to reproduce these patterns.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ REFLECTION ═══════════════════════════════ -->
+<section id="reflection" style="padding-bottom:2rem;">
+  <div class="container">
+    <div class="section-label">05 — Personal Reflection</div>
+    <h2 class="section-title">What I <em>Learned</em></h2>
+
+    <div class="reflection-block reveal">
+      <p>
+        This project transformed my understanding of light. Before starting, I imagined light as tiny particles flying in straight lines. Investigating diffraction and interference forced me to think in a completely different way — to picture invisible waves spreading, bending, and combining in space.<br><br>
+        The most surprising discovery for me was Young's double-slit experiment. The idea that a single photon can pass through both slits simultaneously and interfere with itself is both strange and beautiful. It shows that reality at the quantum level does not follow our everyday intuitions.<br><br>
+        Studying real-life examples — the rainbow on a soap bubble, the shimmer of a CD — made me realise that the physics I was learning was not abstract: it was literally painted across the world around me. Every iridescent colour is a wave equation made visible.<br><br>
+        I am most proud of understanding how the formulas arise naturally from the geometry of the situation. Science is not just memorising equations; it is understanding why the universe must behave that way. That insight is what I will carry forward.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ CONCLUSION ═══════════════════════════════ -->
+<section id="conclusion">
+  <div class="container">
+    <div class="section-label">06 — Conclusion</div>
+    <h2 class="section-title">Light is a <em>Wave</em></h2>
+
+    <p class="lead">Diffraction and interference are two phenomena that can only be explained by a wave model. Together, they provide conclusive evidence for the wave nature of light.</p>
+
+    <div class="conclusion-grid reveal">
+      <div class="concl-item">
+        <div class="concl-icon">〰️</div>
+        <h4>Diffraction</h4>
+        <p>Light bends and spreads around obstacles and through gaps — behaviour impossible for particles, but fundamental to waves.</p>
+      </div>
+      <div class="concl-item">
+        <div class="concl-icon">✦</div>
+        <h4>Interference</h4>
+        <p>Two coherent light sources produce alternating bright and dark fringes — caused only by wave superposition, never by particles.</p>
+      </div>
+      <div class="concl-item">
+        <div class="concl-icon">◎</div>
+        <h4>Wave-Particle Duality</h4>
+        <p>Modern physics accepts both: light is a wave AND a particle. The context of observation determines which behaviour manifests.</p>
+      </div>
+    </div>
+
+    <div class="cards-grid reveal" style="margin-top:2rem;">
+      <div class="card card--gold" style="grid-column:1/-1;">
+        <div class="card-num">DRIVING QUESTION — ANSWERED</div>
+        <h3 style="font-size:1.2rem;">"How do diffraction and interference show that light behaves like a wave?"</h3>
+        <p style="margin-top:0.75rem;">Diffraction shows that light bends around obstacles and spreads through slits — behaviour exclusive to waves. Interference shows that two light sources produce alternating bright and dark patterns, caused by constructive and destructive superposition of wave amplitudes. Both phenomena are fully predicted by the wave model and completely inexplicable by a particle model. Therefore, diffraction and interference provide definitive, empirical proof that light possesses wave-like behaviour. This conclusion is supported by Thomas Young's 1801 double-slit experiment, thin-film interference in soap bubbles and oil films, single-slit diffraction patterns, and the mathematical agreement between wave theory predictions and every experimental measurement ever taken.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:3rem;" class="reveal">
+      <div class="section-label">References</div>
+      <p style="font-size:0.85rem;">Giancoli, D.C. (2014). <em>Physics: Principles with Applications</em>, 7th ed. Pearson.<br>
+      Young, T. (1802). "On the theory of light and colours," <em>Philosophical Transactions of the Royal Society</em>.<br>
+      PhET Interactive Simulations — University of Colorado Boulder. <em>Wave Interference</em>.<br>
+      Serway, R.A. & Jewett, J.W. (2018). <em>Physics for Scientists and Engineers</em>, 10th ed. Cengage.<br>
+      McGraw-Hill Education — Physics resources, Term 3 2025–2026.<br>
+      Khan Academy. "Interference of light waves" (online video).<br>
+      National Institute of Standards and Technology (NIST) — Optical constants of materials.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ FOOTER ═══════════════════════════════ -->
+<footer>
+  <div>Light Patterns Project &nbsp;·&nbsp; <strong>Mohammed Ahmad</strong> &nbsp;·&nbsp; Physics Term 3 2025–2026</div>
+  <div style="margin-top:.5rem; opacity:.5;">WK25 – WK28 &nbsp;·&nbsp; Diffraction & Interference &nbsp;·&nbsp; Wave Nature of Light</div>
+</footer>
+
+<!-- ═══════════════════════════════ SCRIPTS ═══════════════════════════════ -->
+<script>
+// ── HERO CANVAS: animated wave interference ──────────────────────────────
+(function() {
+  const canvas = document.getElementById('heroCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, t = 0;
+
+  function resize() {
+    W = canvas.width  = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    t += 0.016;
+
+    // Two wave sources
+    const s1 = { x: W * .35, y: H * .5 };
+    const s2 = { x: W * .65, y: H * .5 };
+
+    const imgData = ctx.createImageData(W, H);
+    const data = imgData.data;
+
+    for (let x = 0; x < W; x += 2) {
+      for (let y = 0; y < H; y += 2) {
+        const d1 = Math.sqrt((x - s1.x)**2 + (y - s1.y)**2);
+        const d2 = Math.sqrt((x - s2.x)**2 + (y - s2.y)**2);
+        const k = 0.045;
+        const v1 = Math.sin(k * d1 - t * 3.5) / (1 + d1 * 0.006);
+        const v2 = Math.sin(k * d2 - t * 3.5) / (1 + d2 * 0.006);
+        const amp = (v1 + v2) * 0.5;
+        const bright = (amp + 1) * 0.5;
+
+        // Map to a spectral-ish colour
+        const r = bright * bright * 60;
+        const g = bright * 20;
+        const b = bright * 180 + amp * 60;
+        const a = 200;
+
+        for (let dx = 0; dx < 2; dx++) for (let dy = 0; dy < 2; dy++) {
+          const i = ((y + dy) * W + (x + dx)) * 4;
+          data[i]   = Math.max(0, Math.min(255, r));
+          data[i+1] = Math.max(0, Math.min(255, g));
+          data[i+2] = Math.max(0, Math.min(255, b));
+          data[i+3] = a;
+        }
+      }
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── DQ CANVAS: subtle ring waves ────────────────────────────────────────
+(function() {
+  const canvas = document.getElementById('dqCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, t = 0;
+
+  function resize() {
+    W = canvas.width  = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    t += 0.008;
+    const cx = W / 2, cy = H / 2;
+    const maxR = Math.sqrt(cx * cx + cy * cy) + 60;
+
+    for (let r = 0; r < maxR; r += 28) {
+      const phase = r * 0.05 - t * 2;
+      const alpha = 0.06 * (0.5 + 0.5 * Math.sin(phase));
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(140, 80, 255, ${alpha})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── SPECTRUM CANVAS ──────────────────────────────────────────────────────
+(function() {
+  const canvas = document.getElementById('spectrumCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width  = canvas.offsetWidth;
+    canvas.height = 140;
+    draw();
+  }
+
+  function draw() {
+    const W = canvas.width, H = canvas.height;
+    ctx.fillStyle = '#06060f';
+    ctx.fillRect(0, 0, W, H);
+
+    // Spectrum gradient
+    const grad = ctx.createLinearGradient(0.1*W, 0, 0.9*W, 0);
+    grad.addColorStop(0,    '#8000ff');
+    grad.addColorStop(0.15, '#4400ff');
+    grad.addColorStop(0.3,  '#0066ff');
+    grad.addColorStop(0.45, '#00cc66');
+    grad.addColorStop(0.6,  '#aacc00');
+    grad.addColorStop(0.75, '#ffaa00');
+    grad.addColorStop(0.9,  '#ff4400');
+    grad.addColorStop(1,    '#cc0000');
+
+    ctx.fillStyle = grad;
+    ctx.fillRect(W*.1, H*.2, W*.8, H*.4);
+
+    // Wave on top
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    const waveColors = ['#8000ff','#4400ff','#0066ff','#00cc66','#ffaa00','#ff4400'];
+    for (let x = 0; x <= W; x++) {
+      const t = x / W;
+      const freq = 8 + t * 22; // low freq left (violet) to high freq right (red) — wavelength inverse
+      const y = H*.08 + 18 * Math.sin(t * freq * Math.PI);
+      x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Labels
+    ctx.fillStyle = 'rgba(245,240,232,.5)';
+    ctx.font = '11px DM Mono, monospace';
+    ctx.textAlign = 'center';
+    const labels = [
+      { label:'380 nm\nViolet', x: W*.12 },
+      { label:'450 nm\nBlue',   x: W*.27 },
+      { label:'520 nm\nGreen',  x: W*.45 },
+      { label:'600 nm\nOrange', x: W*.63 },
+      { label:'700 nm\nRed',    x: W*.88 },
+    ];
+    labels.forEach(l => {
+      const lines = l.label.split('\n');
+      ctx.fillStyle = 'rgba(245,240,232,.55)';
+      ctx.fillText(lines[0], l.x, H*.75);
+      ctx.fillStyle = 'rgba(245,240,232,.3)';
+      ctx.fillText(lines[1], l.x, H*.88);
+    });
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+})();
+
+// ── INTERFERENCE CANVAS ──────────────────────────────────────────────────
+(function() {
+  const canvas = document.getElementById('interferenceCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width  = canvas.offsetWidth;
+    canvas.height = 220;
+    draw();
+  }
+
+  function draw() {
+    const W = canvas.width, H = canvas.height;
+    ctx.fillStyle = '#06060f';
+    ctx.fillRect(0, 0, W, H);
+
+    const halfW = W / 2;
+
+    function drawWaves(xOff, label, isConstructive) {
+      const w = halfW - 40;
+      const cx = xOff + w / 2;
+      const centerY = H / 2;
+      const amp = 35, freq = 4;
+
+      // Wave 1 (cyan)
+      ctx.beginPath();
+      ctx.strokeStyle = isConstructive ? '#00c8e0' : '#00c8e0';
+      ctx.lineWidth = 2;
+      for (let x = 0; x <= w; x++) {
+        const y = centerY - amp * Math.sin((x / w) * freq * Math.PI);
+        x === 0 ? ctx.moveTo(xOff + x, y) : ctx.lineTo(xOff + x, y);
+      }
+      ctx.stroke();
+
+      // Wave 2 (gold / red)
+      ctx.beginPath();
+      ctx.strokeStyle = isConstructive ? '#e8a020' : '#e03030';
+      ctx.lineWidth = 2;
+      for (let x = 0; x <= w; x++) {
+        const phase = isConstructive ? 0 : Math.PI;
+        const y = centerY - amp * Math.sin((x / w) * freq * Math.PI + phase);
+        x === 0 ? ctx.moveTo(xOff + x, y) : ctx.lineTo(xOff + x, y);
+      }
+      ctx.stroke();
+
+      // Resultant (dashed white)
+      ctx.beginPath();
+      ctx.strokeStyle = isConstructive ? '#ffffff' : 'rgba(255,255,255,.3)';
+      ctx.lineWidth = isConstructive ? 3 : 1.5;
+      ctx.setLineDash([6, 4]);
+      for (let x = 0; x <= w; x++) {
+        const phase = isConstructive ? 0 : Math.PI;
+        const y1 = -amp * Math.sin((x / w) * freq * Math.PI);
+        const y2 = -amp * Math.sin((x / w) * freq * Math.PI + phase);
+        const y = centerY + y1 + y2;
+        x === 0 ? ctx.moveTo(xOff + x, y) : ctx.lineTo(xOff + x, y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Label
+      ctx.fillStyle = isConstructive ? '#00c8e0' : '#e03030';
+      ctx.font = 'bold 13px DM Sans, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, cx, H - 14);
+
+      // Sub-label
+      ctx.fillStyle = 'rgba(245,240,232,.4)';
+      ctx.font = '10px DM Mono, monospace';
+      ctx.fillText(isConstructive ? 'crest + crest → larger amplitude' : 'crest + trough → zero amplitude', cx, H - 2);
+    }
+
+    drawWaves(20, 'CONSTRUCTIVE', true);
+    drawWaves(halfW + 20, 'DESTRUCTIVE', false);
+
+    // Divider
+    ctx.strokeStyle = 'rgba(255,255,255,.08)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(halfW, 10);
+    ctx.lineTo(halfW, H - 10);
+    ctx.stroke();
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+})();
+
+// ── DOUBLE SLIT CANVAS ───────────────────────────────────────────────────
+(function() {
+  const canvas = document.getElementById('slitCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width  = canvas.offsetWidth;
+    canvas.height = 260;
+    draw();
+  }
+
+  function draw() {
+    const W = canvas.width, H = canvas.height;
+    ctx.fillStyle = '#06060f';
+    ctx.fillRect(0, 0, W, H);
+
+    // Source
+    const srcX = 60, srcY = H / 2;
+    const slitX = W * 0.35;
+    const screenX = W - 60;
+    const slitGap = 40, slitW = 8;
+    const s1y = srcY - slitGap / 2;
+    const s2y = srcY + slitGap / 2;
+
+    // Draw barrier
+    ctx.fillStyle = '#2a2a3a';
+    ctx.fillRect(slitX - 4, 0, 8, s1y - slitW);
+    ctx.fillRect(slitX - 4, s1y + slitW, 8, s2y - s1y - 2 * slitW);
+    ctx.fillRect(slitX - 4, s2y + slitW, 8, H - s2y - slitW);
+
+    // Slit openings
+    ctx.fillStyle = '#e8a020';
+    ctx.fillRect(slitX - 4, s1y - slitW, 8, 2 * slitW);
+    ctx.fillRect(slitX - 4, s2y - slitW, 8, 2 * slitW);
+
+    // Screen
+    ctx.fillStyle = '#1a1a2a';
+    ctx.fillRect(screenX - 4, 20, 8, H - 40);
+
+    // Wavefronts from source
+    for (let r = 20; r < slitX - srcX; r += 22) {
+      ctx.beginPath();
+      ctx.arc(srcX, srcY, r, -Math.PI * .4, Math.PI * .4);
+      ctx.strokeStyle = `rgba(0,200,224,${0.12 - r * 0.002})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // Interference pattern on screen
+    const numPts = H - 40;
+    for (let py = 0; py < numPts; py++) {
+      const y = 20 + py;
+      const yc = y - H / 2;
+      const d1 = Math.sqrt((screenX - slitX)**2 + (y - s1y)**2);
+      const d2 = Math.sqrt((screenX - slitX)**2 + (y - s2y)**2);
+      const delta = d1 - d2;
+      const lam = 30;
+      const intensity = Math.cos(Math.PI * delta / lam) ** 2;
+
+      ctx.fillStyle = `rgba(${Math.round(intensity * 80)}, ${Math.round(intensity * 200)}, ${Math.round(intensity * 255)}, ${0.3 + intensity * 0.7})`;
+      ctx.fillRect(screenX - 4, y, 8, 1);
+    }
+
+    // Rays from slits
+    [s1y, s2y].forEach((sy, i) => {
+      for (let r = 0; r < screenX - slitX; r += 24) {
+        const angle = (i === 0 ? -0.2 : 0.2);
+        const x = slitX + r;
+        const yo = sy + r * Math.tan(angle);
+        ctx.beginPath();
+        ctx.arc(x, yo, r * 0.1 + 2, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(0,200,224,${0.08})`;
+        ctx.fill();
+      }
+    });
+
+    // Labels
+    ctx.fillStyle = 'rgba(245,240,232,.5)';
+    ctx.font = '10px DM Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('SOURCE', srcX, H - 8);
+    ctx.fillText('SLITS', slitX, H - 8);
+    ctx.fillText('SCREEN', screenX, H - 8);
+    ctx.fillText('INTERFERENCE', screenX, 15);
+    ctx.fillText('PATTERN', screenX, 27);
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+})();
+
+// ── DIFFRACTION CANVAS ───────────────────────────────────────────────────
+(function() {
+  const canvas = document.getElementById('diffractionCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width  = canvas.offsetWidth;
+    canvas.height = 280;
+    draw();
+  }
+
+  function draw() {
+    const W = canvas.width, H = canvas.height;
+    ctx.fillStyle = '#06060f';
+    ctx.fillRect(0, 0, W, H);
+
+    const slitX = W * .28, slitCY = H / 2, slitHW = 18;
+    const screenX = W - 60;
+
+    // Barrier
+    ctx.fillStyle = '#2a2a3a';
+    ctx.fillRect(slitX - 5, 0, 10, slitCY - slitHW);
+    ctx.fillRect(slitX - 5, slitCY + slitHW, 10, H - slitCY - slitHW);
+
+    // Slit glow
+    const slitGrad = ctx.createLinearGradient(slitX - 5, 0, slitX + 5, 0);
+    slitGrad.addColorStop(0, 'rgba(232,160,32,0)');
+    slitGrad.addColorStop(.5,'rgba(232,160,32,.8)');
+    slitGrad.addColorStop(1, 'rgba(232,160,32,0)');
+    ctx.fillStyle = slitGrad;
+    ctx.fillRect(slitX - 5, slitCY - slitHW, 10, 2 * slitHW);
+
+    // Huygens wavelets
+    const numSources = 7;
+    for (let i = 0; i < numSources; i++) {
+      const sy = slitCY - slitHW + (i / (numSources - 1)) * 2 * slitHW;
+      for (let r = 15; r < screenX - slitX; r += 22) {
+        ctx.beginPath();
+        ctx.arc(slitX, sy, r, -Math.PI / 2, Math.PI / 2);
+        ctx.strokeStyle = `rgba(0,200,224,${0.06})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+
+    // Intensity pattern on screen
+    for (let py = 0; py < H; py++) {
+      const theta = (py - H / 2) / (screenX - slitX);
+      const a = slitHW * 2;
+      const lam = 40;
+      const sinc_arg = Math.PI * a * Math.sin(Math.atan(theta)) / lam;
+      const sinc = sinc_arg === 0 ? 1 : Math.sin(sinc_arg) / sinc_arg;
+      const intensity = sinc * sinc;
+      ctx.fillStyle = `rgba(${Math.round(intensity * 100)}, ${Math.round(intensity * 180)}, ${Math.round(intensity * 255)}, ${0.2 + intensity * 0.8})`;
+      ctx.fillRect(screenX - 4, py, 8, 1);
+    }
+
+    // Intensity plot
+    const plotX = screenX + 12, plotW = W - plotX - 8;
+    ctx.fillStyle = 'rgba(0,200,224,.06)';
+    ctx.fillRect(plotX, 0, plotW, H);
+    ctx.beginPath();
+    for (let py = 0; py < H; py++) {
+      const theta = (py - H / 2) / (screenX - slitX);
+      const sinc_arg = Math.PI * 36 * Math.sin(Math.atan(theta)) / 40;
+      const sinc = sinc_arg === 0 ? 1 : Math.sin(sinc_arg) / sinc_arg;
+      const intensity = sinc * sinc;
+      const x = plotX + intensity * plotW;
+      py === 0 ? ctx.moveTo(x, py) : ctx.lineTo(x, py);
+    }
+    ctx.strokeStyle = 'rgba(0,200,224,.8)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Labels
+    ctx.fillStyle = 'rgba(245,240,232,.4)';
+    ctx.font = '10px DM Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('BARRIER', slitX, H - 8);
+    ctx.fillText('SLIT', slitX, 14);
+    ctx.fillText('SCREEN', screenX, H - 8);
+    ctx.fillText('INTENSITY', plotX + plotW/2, H - 8);
+    ctx.fillStyle = 'rgba(232,160,32,.8)';
+    ctx.fillText('CENTRAL MAX', plotX + plotW/2, H/2 - 4);
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+})();
+
+// ── EXAMPLE CANVASES ─────────────────────────────────────────────────────
+function drawSoapBubble(id) {
+  const canvas = document.getElementById(id);
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+  const W = canvas.width, H = canvas.height;
+
+  ctx.fillStyle = '#06060f';
+  ctx.fillRect(0, 0, W, H);
+
+  // Soap bubble iridescence
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const dx = x - W / 2, dy = y - H / 2;
+      const r = Math.sqrt(dx * dx + dy * dy);
+      const angle = Math.atan2(dy, dx);
+      const hue = (r * 1.5 + angle * 30) % 360;
+      const lum = 40 + 20 * Math.sin(r * 0.18);
+      ctx.fillStyle = `hsla(${hue}, 90%, ${lum}%, 0.7)`;
+      ctx.fillRect(x, y, 1, 1);
+    }
+  }
+
+  // Bubble ring
+  ctx.beginPath();
+  ctx.arc(W / 2, H / 2, Math.min(W, H) * 0.42, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+}
+
+function drawCD(id) {
+  const canvas = document.getElementById(id);
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = '#0a0a12';
+  ctx.fillRect(0, 0, W, H);
+
+  // Concentric spectral rings
+  const maxR = Math.min(W, H) * 0.48;
+  for (let r = maxR; r > 10; r -= 2) {
+    const hue = ((maxR - r) * 4) % 360;
+    const alpha = 0.5 + 0.3 * Math.sin(r * 0.3);
+    ctx.beginPath();
+    ctx.arc(W / 2, H / 2, r, 0, Math.PI * 2);
+    ctx.strokeStyle = `hsla(${hue}, 100%, 65%, ${alpha})`;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  // Centre hole
+  ctx.beginPath();
+  ctx.arc(W / 2, H / 2, 14, 0, Math.PI * 2);
+  ctx.fillStyle = '#0a0a12';
+  ctx.fill();
+}
+
+function drawOilFilm(id) {
+  const canvas = document.getElementById(id);
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = '#04040a';
+  ctx.fillRect(0, 0, W, H);
+
+  // Swirling iridescent oil film
+  for (let y = 0; y < H; y += 2) {
+    for (let x = 0; x < W; x += 2) {
+      const nx = x / W * 4, ny = y / H * 4;
+      const val = Math.sin(nx * 3 + ny * 2) + Math.sin(nx - ny * 3) + Math.sin(nx * ny * 0.5);
+      const hue = val * 60 + 200;
+      const sat = 70 + 20 * Math.cos(val);
+      const lum = 30 + 20 * Math.sin(val * 1.5);
+      ctx.fillStyle = `hsla(${hue}, ${sat}%, ${lum}%, 0.8)`;
+      ctx.fillRect(x, y, 2, 2);
+    }
+  }
+}
+
+setTimeout(() => {
+  drawSoapBubble('ex1');
+  drawCD('ex2');
+  drawOilFilm('ex3');
+}, 100);
+
+// ── SCROLL REVEAL ────────────────────────────────────────────────────────
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
